@@ -88,7 +88,7 @@ function DialogPanel({ className, children, ...props }: DialogPrimitive.Popup.Pr
       <DialogPrimitive.Popup
         data-slot="dialog-panel"
         className={cn(
-          "fixed inset-y-0 end-0 z-50 h-dvh w-full overflow-y-auto overscroll-contain bg-card text-card-foreground outline-none wide:w-[600px] wide:border-s wide:shadow-dialog ease-[cubic-bezier(0.2,0,0,1)] data-open:duration-200 data-closed:duration-150 data-open:animate-in data-open:fade-in-0 motion-safe:data-open:slide-in-from-end data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-end",
+          "fixed inset-y-0 end-0 z-50 h-dvh w-full overflow-y-auto overscroll-contain bg-card text-card-foreground outline-none wide:w-[600px] wide:rounded-s-2xl wide:border-s wide:shadow-dialog ease-[cubic-bezier(0.2,0,0,1)] data-open:duration-200 data-closed:duration-150 data-open:animate-in data-open:fade-in-0 motion-safe:data-open:slide-in-from-end data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:slide-out-to-end",
           className
         )}
         {...props}
@@ -121,7 +121,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-transparent p-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -141,7 +141,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-lg leading-[1.3] font-semibold",
+        "font-heading text-lg leading-[1.3] font-bold",
         className
       )}
       {...props}
