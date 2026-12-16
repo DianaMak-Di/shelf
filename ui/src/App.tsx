@@ -51,7 +51,7 @@ const LINK = /^(https?:\/\/)?([\w-]+\.)*(instagram\.com|tiktok\.com|t\.me|telegr
 const LangCtx = createContext<Lang>(null as unknown as Lang)
 const useLang = () => useContext(LangCtx)
 
-// Map tiles stay light in both themes (filters spoil labels); swap this URL for a dark provider if one is chosen.
+// In the dark theme the tiles are darkened with a filter (index.css); swap this URL for a dark provider if one is chosen.
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -281,7 +281,7 @@ function SyncStrip({ sync, onShowNew }: { sync: SyncCtl; onShowNew: () => void }
         {elapsed && <span className="text-sm whitespace-nowrap tabular-nums text-muted-foreground mob:hidden">{f(ui.sync_elapsed, { t: elapsed })}</span>}
         <div className="ms-auto flex shrink-0 items-center gap-3">
           {known && <div aria-hidden className="grid w-40 gap-[3px] mob:hidden" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
-            {Array.from({ length: total }, (_, i) => <span key={i} className={cn('h-1 rounded-full', i < n - 1 ? 'bg-foreground' : 'bg-secondary')} />)}
+            {Array.from({ length: total }, (_, i) => <span key={i} className={cn('h-1 rounded-full', i < n - 1 ? 'bg-seg-on' : 'bg-secondary')} />)}
           </div>}
           {toggle(ui.sync_more)}
         </div>
@@ -354,7 +354,7 @@ function AddLinks({ open, setOpen, links, setLinks, running, start, finalFocus }
       <p id="links-hint" className="text-xs text-muted-foreground">
         {skipped > 0 ? f(ui.links_skipped, { n: skipped }) : running ? ui.links_busy : ui.links_hint}
       </p>
-      <Button className={phone ? 'w-full' : 'self-end'} disabled={!urls.length || running} onClick={() => { start(urls); setLinks(''); setOpen(false) }}>
+      <Button className={phone ? 'w-full text-[0.9375rem]' : 'self-end'} disabled={!urls.length || running} onClick={() => { start(urls); setLinks(''); setOpen(false) }}>
         {f(ui.add_sync, { n: urls.length })}
       </Button>
     </>
@@ -497,7 +497,7 @@ function TikTokSetup({ src, reload }: { src: Sources; reload: () => void }) {
         {/* not `disabled`: a disabled input drops the focus; while busy it opens no file dialog and ignores the file */}
         <input type="file" accept=".zip,.json,application/zip,application/json" className="peer sr-only" aria-disabled={busy || undefined}
           onClick={(e) => { if (busy) e.preventDefault() }} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = '' }} />
-        <span className="inline-flex h-8 cursor-pointer items-center rounded-lg border px-3 pointer-coarse:h-11 text-sm font-medium hover:bg-secondary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+        <span className="inline-flex h-8 cursor-pointer items-center rounded-full border px-3 pointer-coarse:h-11 font-heading text-[0.8125rem] font-bold hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
           {busy ? ui.tt_uploading : src.tiktok !== null ? ui.tt_replace : ui.tt_upload}
         </span>
       </label>
@@ -568,7 +568,7 @@ function Onboarding({ open, setOpen, src, setSrc, reload, trigger, fallback }: {
   const section = (id: string, title: string, ok: boolean, body: React.ReactNode) => (
     <section aria-labelledby={'ob-' + id} className="grid gap-3 rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id={'ob-' + id} className="font-medium">{title}</h3>
+        <h3 id={'ob-' + id} className="font-heading text-base leading-[1.3] font-bold">{title}</h3>
         {!ok && !src?.later.includes(id) && <Button size="sm" variant="ghost" onClick={() => later(id)}>{ui.ob_later}</Button>}
       </div>
       {body}
@@ -604,7 +604,7 @@ function Onboarding({ open, setOpen, src, setSrc, reload, trigger, fallback }: {
                 {sections}
                 <DialogFooter className="items-center gap-2">
                   <p role="status" className="me-auto text-sm text-muted-foreground empty:sr-only">{changed ? ui.ob_sync_hint : ''}</p>
-                  <Button onClick={() => setOpen(false)}>{ui.ob_done}</Button>
+                  <Button variant="outline" onClick={() => setOpen(false)}>{ui.ob_done}</Button>
                 </DialogFooter>
               </>}
         </DialogContent>
@@ -617,13 +617,13 @@ function Tag({ t, on, n, onClick, className }: { t: string; on: boolean; n?: num
   const { ui } = useLang()
   return (
     <Badge render={<button type="button" />} aria-pressed={on} aria-label={n !== undefined ? `#${t}, ${f(ui.n_videos, { n })}` : `#${t}`} onClick={onClick}
-      className={cn(`relative h-7 cursor-pointer gap-0 overflow-visible rounded-full px-2.5 text-xs font-medium transition-[color,background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] pointer-coarse:h-9 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1 pointer-coarse:before:content-['']
-        ${on ? 'bg-foreground text-background hover:bg-foreground/85'
-             : 'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)]'}`, className)}>
+      className={cn(`relative h-7 cursor-pointer gap-0 overflow-visible rounded-full px-3 font-heading text-xs font-bold transition-[color,background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] pointer-coarse:h-9 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-1 pointer-coarse:before:content-['']
+        ${on ? 'border-transparent bg-seg-on text-seg-on-foreground hover:bg-seg-on/85'
+             : 'border-chip-border bg-card text-foreground hover:bg-muted'}`, className)}>
       {/* fixed 12px slot for # / check: the chip keeps its width when selected, neighbours do not jump */}
       <span aria-hidden className="inline-flex w-3.5 justify-center">{on ? <Check className="size-3" /> : '#'}</span>
       {t}
-      {n !== undefined && <span aria-hidden className={`ms-1 font-normal tabular-nums ${on ? 'opacity-80' : 'text-muted-foreground'}`}>{n}</span>}
+      {n !== undefined && <span aria-hidden className={`ms-1 font-sans font-normal tabular-nums ${on ? 'opacity-80' : 'text-muted-foreground'}`}>{n}</span>}
     </Badge>
   )
 }
@@ -649,13 +649,13 @@ function ReelCard({ r, toggle, active, current, onOpen, setRef }: {
   return (
     <article aria-current={current ? 'true' : undefined}
       className={cn(CARD, 'mob:scroll-mt-[calc(var(--mh)+0.5rem)] transition-[border-color] duration-[120ms] hover:border-input has-[.card-open:focus-visible]:outline-2 has-[.card-open:focus-visible]:outline-offset-2 has-[.card-open:focus-visible]:outline-ring',
-        current && 'border-foreground shadow-[inset_0_0_0_1px_var(--foreground)] hover:border-foreground')}>
-      <div aria-hidden className="relative aspect-[9/16] w-[104px] shrink-0 overflow-hidden rounded-sm bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-sm after:shadow-[inset_0_0_0_1px_oklch(0_0_0/.1)] mob:w-[72px] dark:after:shadow-[inset_0_0_0_1px_oklch(1_0_0/.1)]">
+        current && 'border-ring shadow-[inset_0_0_0_1px_var(--ring)] hover:border-ring')}>
+      <div aria-hidden className="relative aspect-[9/16] w-[104px] shrink-0 overflow-hidden rounded-lg bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:shadow-[inset_0_0_0_1px_oklch(0_0_0/.1)] mob:w-[72px] dark:after:shadow-[inset_0_0_0_1px_oklch(1_0_0/.1)]">
         {thumb ? <Thumb src={thumb} icon={<Film className="absolute inset-0 m-auto size-5 text-muted-foreground" />} /> : <Film className="absolute inset-0 m-auto size-5 text-muted-foreground" />}
       </div>
       <div className="flex min-w-0 max-w-[68ch] flex-1 flex-col gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-base leading-[1.4] font-semibold">
+          <h3 className="font-heading text-base leading-[1.25] font-bold">
             <button type="button" ref={(el) => setRef(r.id, el)} onClick={(e) => onOpen(r.id, e.currentTarget)} aria-haspopup="dialog" aria-expanded={current}
               className="card-open line-clamp-2 text-start text-balance after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
               {r.title || (r.summary ? cut(r.summary) : ui.d_untitled)}
@@ -665,9 +665,9 @@ function ReelCard({ r, toggle, active, current, onOpen, setRef }: {
               From 768 the wrapper vanishes (`contents`) and the row is the same single line as before. */}
           <div className="flex min-w-0 flex-nowrap items-center gap-x-1.5 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground mob:flex-wrap">
             <div className="flex max-w-full min-w-0 items-center gap-x-1.5 desk:contents">
-              <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 font-medium text-foreground">{SOURCES[r.source] ?? r.source}</span>
+              <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 font-medium text-foreground">{SOURCES[r.source] ?? r.source}</span>
               <a href={r.url} target="_blank" rel="noreferrer" aria-label={f(ui.open_reel_by, { a: r.author })} title={ui.open_reel}
-                className="relative z-10 flex min-w-0 shrink items-center hover:underline mob:max-w-full mob:min-w-[8rem] mob:flex-initial pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1 pointer-coarse:before:inset-x-0 pointer-coarse:before:content-['']">
+                className="relative z-10 flex min-w-0 shrink items-center hover:underline mob:max-w-full mob:min-[360px]:min-w-[8rem] mob:flex-initial pointer-coarse:before:absolute pointer-coarse:before:-inset-y-1 pointer-coarse:before:inset-x-0 pointer-coarse:before:content-['']">
                 <span className="truncate">@{r.author}</span><ArrowUpRight aria-hidden className="size-3 shrink-0" />
               </a>
             </div>
@@ -695,7 +695,7 @@ function ReelCard({ r, toggle, active, current, onOpen, setRef }: {
 function CardSkeleton() {
   return (
     <div aria-hidden className={CARD}>
-      <div className="aspect-[9/16] w-[104px] shrink-0 rounded-sm bg-muted mob:w-[72px]" />
+      <div className="aspect-[9/16] w-[104px] shrink-0 rounded-lg bg-muted mob:w-[72px]" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="h-4 w-[70%] rounded-sm bg-muted" />
         <div className="h-3 w-[40%] rounded-sm bg-muted" />
@@ -717,13 +717,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
+// checkbox square of a Facet row; the sort rows use the same as a round radio
+const BOX = 'grid size-5 shrink-0 place-items-center border border-input bg-card'
+const BOX_ON = 'border-transparent bg-primary text-primary-foreground'
+
 function Facet({ on, label, n, onClick, sheet }: { on: boolean; label: string; n: number; onClick: () => void; sheet?: boolean }) {
   const { ui } = useLang()
   return (
     <button type="button" aria-pressed={on} aria-label={`${label}, ${f(ui.n_videos, { n })}`} onClick={onClick}
-      className={cn('flex w-full items-center gap-2 rounded-lg px-2 text-start text-sm transition-[background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent',
+      className={cn('flex w-full items-center gap-2 rounded-xl px-2 text-start text-sm transition-[background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent',
         sheet ? 'h-11' : 'h-8 pointer-coarse:h-11', on && 'bg-secondary font-medium')}>
-      <span aria-hidden className="size-4 shrink-0">{on && <Check className="size-4" />}</span>
+      <span aria-hidden className={cn(BOX, 'rounded-[6px]', on && BOX_ON)}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
       <span aria-hidden className="min-w-0 flex-1 truncate">{label}</span>
       <span aria-hidden className="ms-auto text-xs font-normal tabular-nums text-muted-foreground">{n}</span>
     </button>
@@ -777,11 +781,11 @@ function Facets({ d, col, setCol, src, setSrc, active, toggle, sheet }: {
 function ModeSwitch({ mode, setMode, className }: { mode: 'reels' | 'places'; setMode: (m: 'reels' | 'places') => void; className?: string }) {
   const { ui } = useLang()
   return (
-    <div role="group" aria-label={ui.mode} className={cn('inline-flex gap-0.5 rounded-lg bg-secondary p-0.5', className)}>
+    <div role="group" aria-label={ui.mode} className={cn('inline-flex gap-0.5 rounded-full bg-secondary p-0.5', className)}>
       {(['reels', 'places'] as const).map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-          className={cn('h-7 rounded-[8px] px-3 text-sm font-medium transition-[color,background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] pointer-coarse:h-11',
-            mode === m ? 'bg-seg-on text-foreground shadow-[0_1px_2px_oklch(0_0_0/.08)]' : 'text-muted-foreground hover:text-foreground')}>
+          className={cn('h-7 rounded-full px-3 font-heading text-[0.8125rem] font-bold transition-[color,background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] pointer-coarse:h-11',
+            mode === m ? 'bg-seg-on text-seg-on-foreground' : 'text-muted-foreground hover:text-foreground')}>
           {m === 'reels' ? ui.mode_reels : ui.mode_places}
         </button>
       ))}
@@ -816,7 +820,7 @@ function SortSection({ sort, setSort, relevance }: { sort: string; setSort: (s: 
   }
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger className="flex h-11 w-full items-center gap-2 rounded-lg px-2 text-start text-sm hover:bg-accent">
+      <CollapsibleTrigger className="flex h-11 w-full items-center gap-2 rounded-xl px-2 text-start text-sm hover:bg-accent">
         <ArrowDownUp aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <span className="shrink-0">{ui.sort}<span className="sr-only">: </span></span>
         <span className="min-w-0 flex-1 truncate text-muted-foreground">{relevance ? ui.sort_relevance : ui.sorts[sort]}</span>
@@ -829,8 +833,8 @@ function SortSection({ sort, setSort, relevance }: { sort: string; setSort: (s: 
             return (
               <button key={k || 'rel'} ref={(el) => { btns.current[i] = el }} type="button" role="radio" aria-checked={on} aria-disabled={relevance && !on ? true : undefined} tabIndex={on ? 0 : -1}
                 onClick={() => { if (!relevance) setSort(k) }} onKeyDown={(e) => move(e, i)}
-                className={cn('flex h-11 w-full items-center gap-2 rounded-lg ps-2 pe-3 text-start text-sm transition-[background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent aria-disabled:pointer-events-none aria-disabled:opacity-50', on && 'bg-secondary font-medium')}>
-                <span aria-hidden className="size-4 shrink-0">{on && <Check className="size-4" />}</span>
+                className={cn('flex h-11 w-full items-center gap-2 rounded-xl ps-2 pe-3 text-start text-sm transition-[background-color] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent aria-disabled:pointer-events-none aria-disabled:opacity-50', on && 'bg-secondary font-medium')}>
+                <span aria-hidden className={cn(BOX, 'rounded-full', on && BOX_ON)}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
                 <span className="min-w-0 flex-1">{label}</span>
               </button>
             )
@@ -845,8 +849,10 @@ function SortSection({ sort, setSort, relevance }: { sort: string; setSort: (s: 
 function Tab({ icon: Icon, label, active, ...p }: { icon: typeof Film; label: string; active?: boolean } & React.ComponentProps<'button'>) {
   return (
     <button type="button" {...p}
-      className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium focus-visible:outline-offset-[-2px]', active ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
-      <span className={cn('flex h-7 w-12 items-center justify-center rounded-full', active && 'bg-muted')}><Icon aria-hidden className="size-5" /></span>
+      className={cn('flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs focus-visible:outline-offset-[-2px]',
+        // the ring of the active tab is ink: in the dark theme --ring is the same yellow as the pill
+        active ? 'bg-primary font-heading font-bold text-primary-foreground focus-visible:outline-primary-foreground' : 'font-sans font-medium text-foreground')}>
+      <Icon aria-hidden className="size-5" />
       {label}
     </button>
   )
@@ -857,8 +863,8 @@ type Chip = { label: string; clear: () => void }
 function Notice({ icon: Icon, title, children, actions, role }: { icon: typeof Inbox; title: string; children?: React.ReactNode; actions?: React.ReactNode; role?: 'status' }) {
   return (
     <div role={role} className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-4 py-12 text-center">
-      <Icon aria-hidden className="size-6 text-muted-foreground" />
-      <h2 className="text-base font-semibold text-balance">{title}</h2>
+      <Icon aria-hidden className="size-12 rounded-full bg-primary p-3 text-primary-foreground" />
+      <h2 className="font-heading text-base leading-[1.3] font-bold text-balance">{title}</h2>
       {children}
       {actions && <div className="mt-2 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>
@@ -898,7 +904,7 @@ function ErrorBlock({ retry }: { retry: () => void }) {
     <div role="alert" className="flex flex-wrap items-start gap-3 rounded-2xl border bg-card p-3 ps-4">
       <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="font-semibold">{ui.load_failed_title}</p>
+        <p className="font-heading text-base leading-[1.3] font-bold">{ui.load_failed_title}</p>
         <p className="text-sm text-muted-foreground">{ui.load_failed_desc}</p>
       </div>
       <Button variant="outline" onClick={retry} className="phone:ms-7">{ui.retry}</Button>
@@ -943,7 +949,7 @@ function CommandMenu({ api }: { api: CmdApi }) {
       <DialogContent showCloseButton={false} className="top-1/3 max-w-[35rem] translate-y-0 gap-0 overflow-hidden p-2 sm:max-w-[35rem]">
         <DialogTitle className="sr-only">{ui.cmd_title}</DialogTitle>
         <Command shouldFilter={false} className="p-0">
-          <div className="flex h-10 items-center gap-2 border-b px-2">
+          <div className="flex h-10 items-center gap-2 rounded-xl border-b px-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-2 has-[input:focus-visible]:outline-ring">
             <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             <CommandPrimitive.Input value={raw} onValueChange={setRaw} placeholder={ui.cmd_ph} aria-label={ui.cmd_title}
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground desk:text-sm" />
@@ -1074,12 +1080,12 @@ function popupOf(p: PlaceRow, ui: Lang['ui'], onOpenReel: (id: string, el: HTMLE
   }
   el.append(thumbs)
   const link = document.createElement('a')
-  link.href = mapsUrl(p); link.target = '_blank'; link.rel = 'noreferrer'; link.className = 'text-sm font-medium text-accent-text'; link.textContent = ui.on_map; link.insertAdjacentHTML('beforeend', EXT_SVG)
+  link.href = mapsUrl(p); link.target = '_blank'; link.rel = 'noreferrer'; link.className = 'text-sm font-medium text-accent-text underline underline-offset-4'; link.textContent = ui.on_map; link.insertAdjacentHTML('beforeend', EXT_SVG)
   el.append(link)
   return el
 }
 
-// Leaflet scales the SVG marker layer during a zoom animation: after a flyTo it swells into a solid blue fill. Hide the layer while the map moves.
+// Leaflet scales the SVG marker layer during a zoom animation: after a flyTo it swells into a solid fill. Hide the layer while the map moves.
 function animated(m: L.Map, id: { current: number }, move: (m: L.Map, animate: boolean) => void) {
   if (reducedMotion()) return move(m, false)
   const panes = [m.getPane('overlayPane')!, m.getPane('sel')].filter((p): p is HTMLElement => !!p), mine = ++id.current
@@ -1102,6 +1108,7 @@ function PlacesMap({ rows, sel, cluster, onSelect, onOpenReel, onMore }: {
   const popup = useRef<L.Popup | null>(null)
   const lit = useRef<L.CircleMarker | null>(null)
   const markers = useRef(new Map<string, L.CircleMarker>())
+  const dots = useRef(new Map<string, L.CircleMarker>()) // white centre of an exact marker
   const flight = useRef(0) // id of the latest animated move
   const mute = useRef(false) // true while we open or close the popup ourselves: that popupclose must not clear the selection
   const cb = useRef({ ui, language, rows, sel, cluster, onSelect, onOpenReel, onMore })
@@ -1110,16 +1117,16 @@ function PlacesMap({ rows, sel, cluster, onSelect, onOpenReel, onMore }: {
   const light = useCallback(() => {
     const { sel } = cb.current
     const mk = sel ? markers.current.get(sel.key) : undefined
-    if (lit.current && lit.current !== mk) { lit.current.setStyle({ radius: 8 }); lit.current.getElement()?.classList.remove('map-marker--sel') }
+    if (lit.current && lit.current !== mk) { lit.current.setStyle({ radius: 10 }); lit.current.getElement()?.classList.remove('map-marker--sel') }
     lit.current = mk ?? null
-    if (mk) { mk.setStyle({ radius: 11 }); mk.getElement()?.classList.add('map-marker--sel'); mk.bringToFront() }
+    if (mk) { mk.setStyle({ radius: 14 }); mk.getElement()?.classList.add('map-marker--sel'); mk.bringToFront(); dots.current.get(sel!.key)?.bringToFront() }
   }, [])
   // All markers of the current rows. Phone: our own grid clustering by screen distance (no extra dependency); the selected place is never inside a cluster.
   const draw = useCallback(() => {
     const m = map.current, g = layer.current
     if (!m || !g) return
     const { ui, language, rows, sel, cluster, onSelect } = cb.current
-    g.clearLayers(); markers.current.clear(); lit.current = null
+    g.clearLayers(); markers.current.clear(); dots.current.clear(); lit.current = null
     const geo = rows.filter((p) => p.lat !== undefined && p.lng !== undefined)
     const pick = (key: string) => () => onSelect({ key, n: Date.now(), from: 'map' })
     const solo: PlaceRow[] = [], groups: PlaceRow[][] = []
@@ -1133,14 +1140,15 @@ function PlacesMap({ rows, sel, cluster, onSelect, onOpenReel, onMore }: {
       }
       for (const c of cs) { if (c.items.length > 1) groups.push(c.items); else solo.push(c.items[0]) }
     } else solo.push(...geo)
-    // radius 8 alone is a 16px target (L.svg's `tolerance` does nothing for SVG, only for canvas): an invisible circle under every marker
+    // radius 10 alone is a 20px target (L.svg's `tolerance` does nothing for SVG, only for canvas): an invisible circle under every marker
     // widens it (40px; 44px on the phone). All of them go first, so a visible marker always sits above its neighbours' hit zones.
     const pane = (p: PlaceRow) => (cluster && p.key === sel?.key ? { pane: 'sel' } : {})
     for (const p of solo) L.circleMarker([p.lat!, p.lng!], { radius: cluster ? 22 : 20, stroke: false, fillOpacity: 0, bubblingMouseEvents: false, ...pane(p) }).on('click', pick(p.key)).addTo(g)
     for (const p of solo) {
-      const mk = L.circleMarker([p.lat!, p.lng!], { radius: 8, bubblingMouseEvents: false, className: p.approx ? 'map-marker map-marker--approx' : 'map-marker', ...pane(p) })
+      const mk = L.circleMarker([p.lat!, p.lng!], { radius: 10, bubblingMouseEvents: false, className: p.approx ? 'map-marker map-marker--approx' : 'map-marker', ...pane(p) })
         .on('click', pick(p.key)).addTo(g)
       markers.current.set(p.key, mk)
+      if (!p.approx) dots.current.set(p.key, L.circleMarker([p.lat!, p.lng!], { radius: 3.5, interactive: false, className: 'map-dot', ...pane(p) }).addTo(g))
     }
     for (const items of groups) {
       const n = items.length, title = plural(ui.places_n, n, language)
@@ -1268,8 +1276,8 @@ function PlaceRowItem({ p, selected, all, compact, onSelect, onMore, onOpenReel,
     <div ref={setRef} data-selected={selected || undefined}
       className={cn('grid transition-[background-color,box-shadow] duration-[120ms] ease-[cubic-bezier(0.2,0,0,1)]',
         compact
-          ? 'scroll-mt-[calc(var(--mh)+var(--map-h)+48px)] grid-cols-[minmax(0,1fr)_auto_44px] items-start gap-x-2.5 border-b py-2.5 ps-3 pe-1 last:border-b-0 data-[selected]:bg-muted data-[selected]:shadow-[inset_3px_0_0_var(--foreground)]'
-          : 'scroll-mt-[268px] grid-cols-[minmax(0,1fr)_auto] gap-x-1 gap-y-2 rounded-lg p-2 lg:scroll-mt-12 data-[selected]:bg-muted data-[selected]:shadow-[inset_0_0_0_1px_var(--foreground)]',
+          ? 'scroll-mt-[calc(var(--mh)+var(--map-h)+48px)] grid-cols-[minmax(0,1fr)_auto_44px] items-start gap-x-2.5 relative border-b py-2.5 ps-3 pe-1 last:border-b-0 data-[selected]:bg-muted data-[selected]:before:absolute data-[selected]:before:inset-y-4 data-[selected]:before:start-1 data-[selected]:before:w-[3px] data-[selected]:before:rounded-full data-[selected]:before:bg-ring'
+          : 'scroll-mt-[268px] grid-cols-[minmax(0,1fr)_auto] gap-x-1 gap-y-2 rounded-xl p-2 lg:scroll-mt-12 data-[selected]:bg-muted data-[selected]:shadow-[inset_0_0_0_1px_var(--ring)]',
         geo && 'hover:bg-muted')}>
       {geo
         ? <button type="button" aria-pressed={selected} onClick={onSelect} className={main}>{body}</button>
@@ -1325,8 +1333,8 @@ function PlacesView({ reels, total, chips, reset, sel, setSel, onOpenReel }: {
           const sub = [city && list[0].country, plural(ui.places_n, list.length, language)].filter(Boolean).join(' · ')
           return (
             <section key={city} aria-labelledby={hid}>
-              <h2 id={hid} className="sticky top-[220px] z-[5] flex flex-wrap items-baseline gap-x-2 bg-background pt-1 pb-2 text-lg leading-snug font-semibold mob:pt-3 mob:pb-1.5 mob:text-base mob:top-[calc(var(--mh)+var(--map-h))] lg:top-0">
-                {city || ui.no_city}<span className="text-sm font-normal text-muted-foreground tabular-nums">{sub}</span>
+              <h2 id={hid} className="sticky top-[220px] z-[5] flex flex-wrap items-baseline gap-x-2 bg-background pt-1 pb-2 font-heading text-lg leading-[1.3] font-bold mob:pt-3 mob:pb-1.5 mob:text-base mob:top-[calc(var(--mh)+var(--map-h))] lg:top-0">
+                {city || ui.no_city}<span className="font-sans text-sm font-normal text-muted-foreground tabular-nums">{sub}</span>
               </h2>
               <div className={cn('flex flex-col rounded-2xl border bg-card', mobile ? 'overflow-hidden' : 'gap-0.5 p-2')}>
                 {list.map((p) => (
@@ -1371,7 +1379,7 @@ function Highlight({ text, re }: { text: string; re: RegExp | null }) {
   let last = 0
   for (const m of text.matchAll(re)) {
     if (m.index > last) out.push(text.slice(last, m.index))
-    out.push(<mark key={m.index} className="rounded-[3px] bg-mark px-0.5 font-semibold text-inherit">{m[0]}</mark>)
+    out.push(<mark key={m.index} className="rounded-[3px] bg-mark px-0.5 font-semibold text-foreground">{m[0]}</mark>)
     last = m.index + m[0].length
   }
   out.push(text.slice(last))
@@ -1397,7 +1405,7 @@ function Block({ title, extra, children }: { title: string; extra?: React.ReactN
   const id = useId()
   return (
     <section aria-labelledby={id} className="grid gap-3">
-      <h3 id={id} className="text-lg font-semibold">{title}{extra}</h3>
+      <h3 id={id} className="font-heading text-lg font-bold">{title}{extra}</h3>
       {children}
     </section>
   )
@@ -1422,7 +1430,7 @@ function RecipeView({ x, named }: { x: NonNullable<Reel['recipes']>[number]; nam
   const { ui } = useLang()
   return (
     <div className="grid gap-3">
-      {named && x.name && <h4 className="text-base font-semibold">{x.name}</h4>}
+      {named && x.name && <h4 className="font-heading text-base leading-[1.3] font-bold">{x.name}</h4>}
       {!!x.ingredients?.length && (
         <div className="grid max-w-[68ch] gap-1">
           <div className="text-sm font-medium text-muted-foreground">{ui.d_ingredients}</div>
@@ -1444,7 +1452,7 @@ function PlaceItem({ p, onPlace }: { p: NonNullable<Reel['places']>[number]; onP
   const where = [p.city, p.country].filter(Boolean).join(', ')
   return (
     <li className="flex items-center gap-3 rounded-2xl border bg-card py-2 ps-3 pe-2">
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><MapPin className="size-4" /></span>
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><MapPin className="size-4" /></span>
       <div className="min-w-0 flex-1">
         <div className="text-base font-medium break-words">{p.name}</div>
         {where && <div className="text-sm break-words text-muted-foreground">{where}</div>}
@@ -1477,7 +1485,7 @@ function TextItem({ title, text, re, q, ocr }: { title: string; text: string; re
       <summary className="group/s grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 rounded-2xl p-4 focus-visible:outline-offset-[-2px] [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-base font-medium group-hover/s:underline">{title}</span>
-          {n > 0 && <span aria-label={f(ui.d_matches_label, { q, n })} className="rounded-full bg-mark px-2 text-xs font-medium tabular-nums">{f(ui.d_matches, { n })}</span>}
+          {n > 0 && <span aria-label={f(ui.d_matches_label, { q, n })} className="rounded-full bg-mark px-2 text-xs font-medium text-foreground tabular-nums">{f(ui.d_matches, { n })}</span>}
         </span>
         <ChevronDown aria-hidden className="mt-0.5 size-4 text-muted-foreground motion-safe:transition-transform motion-safe:duration-150 group-open/d:rotate-180" />
         <span className="col-span-full line-clamp-2 text-sm text-muted-foreground group-open/d:hidden"><Snippet text={text} re={re} /></span>
@@ -1500,7 +1508,7 @@ function Frame({ src, label }: { src: string; label: string }) {
   const [gone, setGone] = useState(false)
   return (
     <a hidden={gone} href={src} target="_blank" rel="noreferrer" aria-label={label}
-      className={cn('relative block aspect-[9/16] w-22 shrink-0 snap-start overflow-hidden rounded-sm bg-muted wide:w-[104px]', OUTLINE)}>
+      className={cn('relative block aspect-[9/16] w-22 shrink-0 snap-start overflow-hidden rounded-lg bg-muted wide:w-[104px]', OUTLINE)}>
       <Thumb src={src} onBroken={() => setGone(true)} />
     </a>
   )
@@ -1546,19 +1554,19 @@ function PanelBody({ r, q, active, onTag, onPlace, titleRef }: {
     <div className="grid gap-8 p-4 wide:p-6">
       <div className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-4 wide:grid-cols-[96px_minmax(0,1fr)]">
         <a href={r.url} target="_blank" rel="noreferrer" aria-label={f(ui.open_reel_by, { a: r.author })}
-          className={cn('relative block aspect-[9/16] overflow-hidden rounded-lg bg-muted', OUTLINE)}>
+          className={cn('relative block aspect-[9/16] overflow-hidden rounded-xl bg-muted', OUTLINE)}>
           {th ? <Thumb src={th} onBroken={() => setBroken(true)} icon={<Film aria-hidden className="absolute inset-0 m-auto size-6 text-muted-foreground" />} /> : <Film aria-hidden className="absolute inset-0 m-auto size-6 text-muted-foreground" />}
           {th && !broken && <span aria-hidden className="absolute inset-0 m-auto grid size-9 place-items-center rounded-full bg-on-media text-on-media-fg"><Play className="ms-0.5 size-4 fill-current" /></span>}
         </a>
         <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span className="rounded-sm bg-secondary px-1.5 py-0.5 font-medium text-foreground">{SOURCES[r.source] ?? r.source}</span>
+            <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-foreground">{SOURCES[r.source] ?? r.source}</span>
             <span className="flex items-center gap-x-2 whitespace-nowrap">
               {meta.map((node, i) => <Fragment key={i}>{i > 0 && <span aria-hidden>·</span>}{node}</Fragment>)}
             </span>
             <span className="basis-full min-w-0 font-medium wrap-anywhere text-foreground">@{r.author}</span>
           </div>
-          <h2 id="reel-title" ref={titleRef} tabIndex={-1} className="text-2xl leading-[1.2] font-semibold tracking-[-0.01em] break-words text-balance outline-none">{title}</h2>
+          <h2 id="reel-title" ref={titleRef} tabIndex={-1} className="font-heading text-xl leading-[1.2] font-bold break-words text-balance outline-none wide:text-2xl">{title}</h2>
           {tags.length > 0 && <div className="flex flex-wrap gap-1.5">{tags.map((t) => <Tag key={t} t={t} on={active.has(t)} onClick={() => onTag(t)} />)}</div>}
         </div>
       </div>
@@ -1567,7 +1575,7 @@ function PanelBody({ r, q, active, onTag, onPlace, titleRef }: {
       {kinds}
       {extra}
       {frames.length > 1 && (
-        <Block title={ui.d_frames} extra={<span className="ms-2 text-base font-normal tabular-nums text-muted-foreground">{frames.length}</span>}>
+        <Block title={ui.d_frames} extra={<span className="ms-2 font-sans text-base font-normal tabular-nums text-muted-foreground">{frames.length}</span>}>
           <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 wide:-mx-6 wide:px-6">
             {frames.map((src, i) => <Frame key={src} src={src} label={f(ui.d_frame, { n: i + 1, m: frames.length })} />)}
           </div>
@@ -1885,11 +1893,11 @@ function Main() {
   const filtersBtn = hasReels && (hasFacets || mode === 'reels') && (
     <Button variant="outline" size="icon" className="relative" title={ui.filters} onClick={() => setSheetOpen(true)} aria-label={nFilters ? f(ui.filters_label, { n: nFilters }) : ui.filters}>
       <SlidersHorizontal aria-hidden />
-      {nFilters > 0 && <span aria-hidden className="absolute -end-1 -top-1 h-4 min-w-4 rounded-full bg-foreground px-1 text-xs leading-4 font-semibold text-background tabular-nums">{nFilters}</span>}
+      {nFilters > 0 && <span aria-hidden className="absolute -end-1 -top-1 h-4 min-w-4 rounded-full bg-seg-on px-1 font-sans text-xs leading-4 font-semibold text-seg-on-foreground tabular-nums">{nFilters}</span>}
     </Button>
   )
   const searchBox = (
-    <div className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card ps-3 pe-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring', mobile ? 'h-11' : 'h-10 pointer-coarse:h-11')}>
+    <div className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-card ps-4 pe-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring', mobile ? 'h-11' : 'h-10 pointer-coarse:h-11')}>
       <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       <Input ref={searchInput} aria-label={ui.search} className={cn('h-full min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none pointer-coarse:h-full focus-visible:outline-none', mobile && '[&::-webkit-search-cancel-button]:appearance-none')}
         placeholder={ui.search_ph} value={q} onChange={(e) => setQ(e.target.value)}
@@ -1900,14 +1908,14 @@ function Main() {
       <span role="status" className="flex items-center gap-1.5 pe-1.5 text-xs whitespace-nowrap text-muted-foreground empty:sr-only">
         {searching && <><LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" />{ui.searching}</>}
       </span>
-      {!searching && <kbd aria-hidden className="inline-flex h-[22px] items-center rounded-sm border px-1.5 font-sans text-xs text-muted-foreground mob:hidden pointer-coarse:hidden">{isMac() ? '⌘K' : 'Ctrl K'}</kbd>}
+      {!searching && <kbd aria-hidden className="inline-flex h-[22px] items-center rounded-full border px-2 font-sans text-xs text-muted-foreground mob:hidden pointer-coarse:hidden">{isMac() ? '⌘K' : 'Ctrl K'}</kbd>}
     </div>
   )
   const mTags = hasReels && d.tags.filter(([t, n]) => n >= MIN_TAG || active.has(t))
 
   return (
     <div className="mx-auto max-w-[86rem] px-4 py-3 mob:pt-0 mob:pr-(--gr) mob:pl-(--gl) desk:px-6 desk:py-6 min-[1200px]:px-8">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">{ui.skip}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-full focus:bg-card focus:px-3 focus:py-2">{ui.skip}</a>
       <div role="status" className="sr-only">{liveText}</div>
       {mobile ? <>
         <div ref={sentinel} aria-hidden className="-mb-px h-px" />
@@ -1919,8 +1927,8 @@ function Main() {
               </div>
             : <div className="flex h-13 animate-in items-center gap-3 duration-150 ease-[cubic-bezier(0.2,0,0,1)] fade-in-0">
                 <div className="flex min-w-0 items-baseline">
-                  <h1 className="text-xl font-semibold">{ui.title}</h1>
-                  <span role="status" className="ms-1.5 min-w-0 truncate text-sm font-normal tabular-nums text-muted-foreground">{countText}</span>
+                  <h1 className="font-heading text-xl font-bold">{ui.title}</h1>
+                  <span role="status" className="ms-1.5 min-w-0 truncate text-sm font-normal tabular-nums text-muted-foreground max-[359px]:sr-only">{countText}</span>
                 </div>
                 <div className="ms-auto flex shrink-0 items-center gap-1 min-[360px]:gap-2">
                   {filtersBtn}
@@ -1937,7 +1945,7 @@ function Main() {
       </> : (
       <header className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 transition-[margin-bottom] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none', tight ? 'mb-3 duration-200 desk:mb-4' : 'mb-3 duration-150 desk:mb-6')}>
         <div className="flex items-baseline">
-          <h1 className="text-xl font-semibold">{ui.title}</h1>
+          <h1 className="font-heading text-xl font-bold">{ui.title}</h1>
           <span role="status" className="ms-1.5 text-sm font-normal tabular-nums text-muted-foreground">{countText}</span>
         </div>
         <ModeSwitch mode={mode} setMode={setMode} className="mob:hidden" />
@@ -1977,13 +1985,13 @@ function Main() {
               <Facets {...facets} />
             </> : (
               <div aria-hidden className="flex flex-col gap-1">
-                {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-8 rounded-lg bg-muted" />)}
+                {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-8 rounded-xl bg-muted" />)}
               </div>
             )}
           </aside>
         )}
 
-        <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-4 outline-none mob:pb-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)]">
+        <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-4 outline-none mob:pb-[calc(3.875rem+max(0.75rem,env(safe-area-inset-bottom))+1rem)]">
           {controls && !mobile && (
             <div className="flex gap-2">
               {searchBox}
@@ -1995,7 +2003,7 @@ function Main() {
           {mobile && mode === 'reels' && mTags && mTags.length > 0 && (
             <div role="group" aria-label={ui.tags} className="-mr-(--gr) -ml-(--gl) flex gap-1.5 overflow-x-auto pr-(--gr) pl-(--gl) [scrollbar-width:none]">
               {[...mTags].sort((a, b) => +active.has(b[0]) - +active.has(a[0]))
-                .map(([t, n]) => <Tag key={t} t={t} n={n} on={active.has(t)} onClick={() => toggle(t)} className="shrink-0" />)}
+                .map(([t, n]) => <Tag key={t} t={t} n={n} on={active.has(t)} onClick={() => toggle(t)} className="h-9 shrink-0" />)}
             </div>
           )}
 
@@ -2016,7 +2024,7 @@ function Main() {
       </div>
 
       {mobile && <>
-        <nav data-tabbar aria-label={ui.sections} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-card pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+        <nav data-tabbar aria-label={ui.sections} className="fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 mx-auto grid max-w-md grid-cols-4 gap-0.5 rounded-full border border-glass-border bg-glass p-1.5 shadow-float backdrop-blur-xl backdrop-saturate-150">
           <Tab icon={Film} label={ui.mode_reels} active={mode === 'reels'} aria-current={mode === 'reels' ? 'page' : undefined} onClick={() => tab('reels')} />
           <Tab icon={MapPin} label={ui.mode_places} active={mode === 'places'} aria-current={mode === 'places' ? 'page' : undefined} onClick={() => tab('places')} />
           <Tab ref={tabSearch} icon={Search} label={ui.search} aria-expanded={showSearch} aria-controls={showSearch ? 'm-search' : undefined} onClick={openSearch} />
@@ -2029,17 +2037,17 @@ function Main() {
 
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogContent ref={sheetEl} showCloseButton={false} initialFocus={sheetTitle}
-          className="top-auto bottom-0 left-0 max-h-[85dvh] max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-2 pb-0 ease-[cubic-bezier(0.2,0,0,1)] motion-safe:data-open:zoom-in-100 motion-safe:data-open:slide-in-from-bottom motion-safe:data-closed:zoom-out-100 motion-safe:data-closed:slide-out-to-bottom sm:max-w-none">
+          className="top-auto bottom-0 left-0 max-h-[85dvh] max-w-none translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-4xl rounded-b-none p-2 pb-0 ease-[cubic-bezier(0.2,0,0,1)] motion-safe:data-open:zoom-in-100 motion-safe:data-open:slide-in-from-bottom motion-safe:data-closed:zoom-out-100 motion-safe:data-closed:slide-out-to-bottom sm:max-w-none">
           {/* grab zone: handle and title, the whole top of the sheet (not the scrolling list, so it does not fight the scroll) */}
           <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => up(e, true)} className="sticky top-0 z-10 -mx-2 -mt-2 touch-none bg-popover px-2 select-none">
-            <div aria-hidden className="mx-auto mt-2 h-1.5 w-9 rounded-full bg-input/60" />
-            <DialogTitle ref={sheetTitle} tabIndex={-1} className="py-2 text-center text-base leading-normal font-semibold outline-none">{ui.filters}</DialogTitle>
+            <div aria-hidden className="mx-auto mt-2 h-1.5 w-9 rounded-full bg-foreground/20" />
+            <DialogTitle ref={sheetTitle} tabIndex={-1} className="py-2 text-center text-base leading-[1.3] font-bold outline-none">{ui.filters}</DialogTitle>
           </div>
           {mode === 'reels' && <SortSection sort={sort} setSort={setSort} relevance={relevance} />}
           <Facets {...facets} sheet />
           <div className="sticky bottom-0 flex gap-2 bg-popover pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
             <Button variant="ghost" className="h-11" disabled={!filtered} onClick={resetFilters}>{ui.reset}</Button>
-            <Button className="h-11 flex-1 bg-foreground text-background hover:bg-foreground/85" onClick={() => setSheetOpen(false)}>{f(ui.show_n, { n: shown.length })}</Button>
+            <Button className="h-11 flex-1 text-[0.9375rem]" onClick={() => setSheetOpen(false)}>{f(ui.show_n, { n: shown.length })}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -2086,7 +2094,7 @@ export default function App() {
       <p role="status" className="sr-only">{FAIL.loading}</p>
       <div aria-hidden className="flex flex-wrap items-center justify-between gap-2">
         <div className="h-7 w-24 rounded-sm bg-muted" />
-        <div className="flex gap-2"><div className="h-8 w-8 rounded-lg bg-muted" /><div className="h-8 w-28 rounded-lg bg-muted" /><div className="h-8 w-8 rounded-lg bg-muted" /><div className="h-8 w-20 rounded-lg bg-muted" /></div>
+        <div className="flex gap-2"><div className="h-8 w-8 rounded-full bg-muted" /><div className="h-8 w-28 rounded-full bg-muted" /><div className="h-8 w-8 rounded-full bg-muted" /><div className="h-8 w-20 rounded-full bg-muted" /></div>
       </div>
     </div>
   )
